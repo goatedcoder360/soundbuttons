@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sound Buttons</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #e0e0e0;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    color: #333;
+    text-align: center;
+  }
+
+  .button-container {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 25px;
+    width: 100%;
+    max-width: 1200px;
+    justify-items: center;
+    margin-bottom: 30px;
+  }
+
+  .sound-button {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: none;
+    box-shadow: 0 8px #999;
+    font-size: 14px;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .sound-button:active {
+    transform: translateY(4px);
+    box-shadow: 0 4px #666;
+  }
+
+  .timer {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Sound Buttons</h1>
+<div class="button-container" id="buttonContainer"></div>
+
+<script>
+const soundList = [
+  {label: "Shut Up Mom", file: "shutupmom.mp3"},
+  {label: "Fahh", file: "fah.mp3"},
+  {label: "Get Out", file: "getout.mp3"},
+  {label: "Clash Royale", file: "crstart.mp3"},
+  {label: "Vine Boom", file: "boom.mp3"},
+  {label: "Ahhh!", file: "ah.mp3"},
+  {label: "Gulp Gulp", file: "gulp.mp3"},
+  {label: "Cartoon Sounds", file: "csounds.mp3"},
+  {label: "Fart", file: "fart.mp3"},
+  {label: "Fortnite", file: "fn.mp3"},
+  {label: "Emotional Damage", file: "emo.mp3"},
+  {label: "Taco Bell", file: "bong.mp3"},
+  {label: "FBI Open Up", file: "fbi.mp3"},
+  {label: "John Cena", file: "cena.mp3"},
+  {label: "Kahoot", file: "hoot.mp3"},
+  {label: "Bill Nye", file: "nye.mp3"},
+  {label: "Hog Rider", file: "hog.mp3"},
+  {label: "Quandale Dingle", file: "dale.mp3"},
+  {label: "DaBaby Lets Go", file: "baby.mp3"},
+  {label: "What Da Dog Doin", file: "dog.mp3"},
+  {label: "Metal Pipe", file: "pipe.mp3"},
+  {label: "Womp Womp", file: "womp.mp3"},
+  {label: "Stinky Sound", file: "stink.mp3"},
+  {label: "Fox On NFL", file: "fnfl.mp3"},
+  {label: "Youre Done", file: "done.mp3"},
+  {label: "Android Beep", file: "beep.mp3"},
+  {label: "Oh Great Heavens", file: "hevn.mp3"},
+  {label: "Whopper Whopper", file: "whop.mp3"},
+  {label: "ESPN On NFL", file: "espn.mp3"}
+];
+
+const colors = ['#e74c3c','#3498db','#2ecc71','#e67e22','#f1c40f'];
+const container = document.getElementById('buttonContainer');
+const audios = [];
+const timers = [];
+
+// Pre-assigned color order
+const fixedColorOrder = [
+  '#e74c3c','#3498db','#2ecc71','#e67e22','#f1c40f','#e74c3c',
+  '#3498db','#2ecc71','#e67e22','#f1c40f','#e74c3c','#3498db',
+  '#2ecc71','#e67e22','#f1c40f','#e74c3c','#3498db','#2ecc71',
+  '#e67e22','#f1c40f','#e74c3c','#3498db','#2ecc71','#e67e22',
+  '#f1c40f','#e74c3c','#3498db','#2ecc71','#e67e22','#f1c40f'
+];
+
+// Create buttons
+soundList.forEach((sound, i) => {
+  const btn = document.createElement('button');
+  btn.classList.add('sound-button');
+  btn.style.backgroundColor = fixedColorOrder[i];
+
+  const label = document.createElement('div');
+  label.textContent = sound.label;
+  const timerDiv = document.createElement('div');
+  timerDiv.classList.add('timer');
+  btn.appendChild(label);
+  btn.appendChild(timerDiv);
+  container.appendChild(btn);
+
+  const audio = document.createElement('audio');
+  audio.src = `sounds/${sound.file}`;
+  audios.push(audio);
+  document.body.appendChild(audio);
+
+  btn.addEventListener('click', () => {
+    // If currently playing, stop and reset
+    if (!audio.paused) {
+      audio.pause();
+      audio.currentTime = 0;
+      clearInterval(timers[i]);
+      timerDiv.textContent = '';
+    } else {
+      // Stop all other sounds first
+      audios.forEach((a, idx) => {
+        if (!a.paused) {
+          a.pause();
+          a.currentTime = 0;
+          clearInterval(timers[idx]);
+          const tDiv = container.children[idx].querySelector('.timer');
+          tDiv.textContent = '';
+        }
+      });
+
+      // Play from beginning
+      audio.currentTime = 0;
+      audio.play();
+
+      timers[i] = setInterval(() => {
+        const remaining = Math.max(0, audio.duration - audio.currentTime);
+        timerDiv.textContent = remaining.toFixed(1) + "s";
+        if (remaining <= 0) {
+          clearInterval(timers[i]);
+          timerDiv.textContent = '';
+        }
+      }, 100);
+
+      audio.onended = () => {
+        clearInterval(timers[i]);
+        timerDiv.textContent = '';
+      };
+    }
+  });
+});
+</script>
+
+</body>
+</html>
